@@ -5,7 +5,7 @@
 [![SDK](https://img.shields.io/badge/SDK-%E2%89%A53.0.0-green)](https://dart.dev)
 
 > [!NOTE]
-> Maintained by **[Anas Fikhi](https://gwhyyy.com)** — Flutter & AI engineer. Available for contract work: [work@gwhyyy.com](mailto:work@gwhyyy.com) · [book a call](https://calendly.com/ffikhi-aanas/30min)
+> Maintained by **[Anas Fikhi](https://gwhyyy.com)**, software engineer and product builder. [Case study](https://gwhyyy.com/work/dart-nostr) · [Reach out](https://gwhyyy.com/contact) · [work@gwhyyy.com](mailto:work@gwhyyy.com) · [book a call](https://calendly.com/ffikhi-aanas/30min)
 
 A production-grade Dart & Flutter SDK for Nostr: relay transport, event signing, typed subscription streams, encryption, DMs, zaps, media uploads and identity tooling behind one import.
 
