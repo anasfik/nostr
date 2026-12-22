@@ -53,6 +53,35 @@ void main() {
       expect(decoded['relays'], isEmpty);
     });
 
+    test('matches the NIP-21 example', () {
+      const example =
+          'naddr1qqyrzwrxvc6ngvfkqyghwumn8ghj7enfv96x5ctx9e3k7mgzyqalp33'
+          'lewf5vdq847t6te0wvnags0gs0mu72kz8938tn24wlfze6qcyqqq823cph95ag';
+
+      final naddr = bech32.encodeNAddr(
+        kind: kind,
+        authorPubkey: author,
+        identifier: '18ff5416',
+        userRelays: ['wss://fiatjaf.com'],
+      );
+      expect(naddr, example);
+
+      final decoded = bech32.decodeNaddrToMap(example);
+      expect(decoded['kind'], kind);
+      expect(decoded['pubkey'], author);
+      expect(decoded['identifier'], '18ff5416');
+      expect(decoded['relays'], ['wss://fiatjaf.com']);
+    });
+
+    test('keeps an empty identifier', () {
+      const expected = 'naddr1qqqqygpm7rrrljungc6q0tuh5hj7ue863q'
+          '73qlheu4vywtzwhx42a7j9n5psgqqqyufq56qztl';
+
+      final naddr = bech32.encodeNAddr(kind: 10002, authorPubkey: author);
+      expect(naddr, expected);
+      expect(bech32.decodeNaddrToMap(naddr)['identifier'], isEmpty);
+    });
+
     test('rejects invalid kinds', () {
       expect(
         () => bech32.encodeNAddr(kind: -1, authorPubkey: author),
