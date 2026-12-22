@@ -348,10 +348,17 @@ class NostrBech32 {
     required String identifier,
     required List<String> userRelays,
   }) {
+    final identifierBytes = Uint8List.fromList(utf8.encode(identifier));
     final tlvList = <TLV>[
-      // Type 0: kind, u32 big-endian.
+      // Type 0: identifier (d tag), empty for normal replaceable events.
+      TLV(type: 0, length: identifierBytes.length, value: identifierBytes),
+      // Type 1: relay hints.
+      ...userRelays.map(_generateRelayTlv),
+      // Type 2: author pubkey.
+      _generateAuthorPubkeyTlv(authorPubkey),
+      // Type 3: kind, u32 big-endian.
       TLV(
-        type: 0,
+        type: 3,
         length: 4,
         value: Uint8List(4)
           ..[0] = (kind >> 24) & 0xff
@@ -359,25 +366,7 @@ class NostrBech32 {
           ..[2] = (kind >> 8) & 0xff
           ..[3] = kind & 0xff,
       ),
-      // Type 1: author pubkey.
-      TLV(
-        type: 1,
-        length: 32,
-        value: _hexDecodeToUint8List(authorPubkey),
-      ),
     ];
-
-    // Type 2: identifier (d tag), only when non-empty.
-    if (identifier.isNotEmpty) {
-      final idBytes = _asciiEncodeToUint8List(identifier);
-      tlvList.add(TLV(type: 2, length: idBytes.length, value: idBytes));
-    }
-
-    // Type 3: relay hints.
-    for (final relay in userRelays) {
-      final relayBytes = _asciiEncodeToUint8List(relay);
-      tlvList.add(TLV(type: 3, length: relayBytes.length, value: relayBytes));
-    }
 
     return <String, dynamic>{'tlv': tlvList};
   }
@@ -432,12 +421,21 @@ class NostrBech32 {
 
     var kind = -1;
     var pubkey = '';
-    var identifier = '';
+    String? identifier;
     final relays = <String>[];
 
     for (final entry in tlvList) {
       switch (entry.type) {
         case 0:
+          identifier = utf8.decode(entry.value);
+        case 1:
+          relays.add(ascii.decode(entry.value));
+        case 2:
+          if (entry.value.length != 32) {
+            throw Exception('invalid pubkey length in naddr');
+          }
+          pubkey = HEX.encode(entry.value);
+        case 3:
           if (entry.value.length != 4) {
             throw Exception('invalid kind length in naddr');
           }
@@ -445,17 +443,11 @@ class NostrBech32 {
               (entry.value[1] << 16) |
               (entry.value[2] << 8) |
               entry.value[3];
-        case 1:
-          pubkey = HEX.encode(entry.value);
-        case 2:
-          identifier = ascii.decode(entry.value);
-        case 3:
-          relays.add(ascii.decode(entry.value));
       }
     }
 
-    if (kind < 0 || pubkey.length != 64) {
-      throw Exception('invalid naddr: missing kind or pubkey');
+    if (identifier == null || kind < 0 || pubkey.isEmpty) {
+      throw Exception('invalid naddr: missing identifier, kind or pubkey');
     }
 
     return {
