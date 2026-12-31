@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **NIP-A3**: `nano` targets render as `nano:<address>`, as A3.md now lists them, instead of `payto://nano/<address>`.
+
 ## 11.2.0
 
 **NIP coverage: 87 of the 100 canonical NIPs**
