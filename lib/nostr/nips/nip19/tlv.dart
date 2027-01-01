@@ -17,15 +17,20 @@ abstract class TLVBase {
 /// This class is responsible for handling the tlv.
 /// {@endtemplate}
 class NostrTLV implements TLVBase {
-  /// Decode list bytes to list tlv model
+  /// Decodes a list of NIP-19 TLVs, each with one type and length byte.
   @override
   List<TLV> decode(Uint8List data) {
     final tlvList = <TLV>[];
     var offset = 0;
     while (offset < data.length) {
+      if (data.length - offset < 2) {
+        throw FormatException('Truncated NIP-19 TLV header at byte $offset');
+      }
       final type = data[offset++];
-      final length = _decodeLength(data, offset);
-      offset += _getLengthBytes(length);
+      final length = data[offset++];
+      if (length > data.length - offset) {
+        throw FormatException('Truncated NIP-19 TLV value at byte $offset');
+      }
       final value = data.sublist(offset, offset + length);
       offset += length;
       tlvList.add(TLV(type: type, length: length, value: value));
@@ -33,57 +38,23 @@ class NostrTLV implements TLVBase {
     return tlvList;
   }
 
-  /// Decode length from list bytes
-  int _decodeLength(Uint8List buffer, int offset) {
-    var length = buffer[offset] & 255;
-    if ((length & 128) == 128) {
-      final numberOfBytes = length & 127;
-      if (numberOfBytes > 3) {
-        throw Exception('Invalid length');
-      }
-      length = 0;
-      for (var i = offset + 1; i < offset + 1 + numberOfBytes; ++i) {
-        length = length * 256 + (buffer[i] & 255);
-      }
-    }
-    return length;
-  }
-
-  int _getLengthBytes(int length) {
-    return (length & 128) == 128 ? 1 + (length & 127) : 1;
-  }
-
-  /// Encode list tlv to list bytes
+  /// Encodes NIP-19 TLVs using the actual value byte length.
   @override
   Uint8List encode(List<TLV> tlvList) {
-    final byteLists = <Uint8List>[];
+    final bytes = BytesBuilder(copy: false);
     for (final tlv in tlvList) {
-      final typeBytes = Uint8List.fromList([tlv.type]);
-      final lengthBytes = _encodeLength(tlv.value.length);
-      byteLists.addAll([typeBytes, lengthBytes, tlv.value]);
+      if (tlv.type < 0 || tlv.type > 0xff) {
+        throw ArgumentError.value(tlv.type, 'type', 'must fit in a byte');
+      }
+      final length = tlv.value.length;
+      if (length > 0xff) {
+        throw ArgumentError.value(length, 'value.length', 'must fit in a byte');
+      }
+      bytes
+        ..addByte(tlv.type)
+        ..addByte(length)
+        ..add(tlv.value);
     }
-    return _concatenateUint8List(byteLists);
-  }
-
-  /// Encode length to list bytes
-  Uint8List _encodeLength(int length) {
-    if (length < 128) {
-      return Uint8List.fromList([length]);
-    }
-    final lengthBytesList = <int>[0x82 | (length >> 8), length & 0xFF];
-    return Uint8List.fromList(lengthBytesList);
-  }
-
-  /// concatenate/chain list bytes
-  Uint8List _concatenateUint8List(List<Uint8List> lists) {
-    final totalLength =
-        lists.map((list) => list.length).reduce((a, b) => a + b);
-    final result = Uint8List(totalLength);
-    var offset = 0;
-    for (final list in lists) {
-      result.setRange(offset, offset + list.length, list);
-      offset += list.length;
-    }
-    return result;
+    return bytes.takeBytes();
   }
 }
