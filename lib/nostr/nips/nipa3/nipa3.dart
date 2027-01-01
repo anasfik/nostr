@@ -26,14 +26,15 @@ class NostrPaytoTarget {
 
   /// Payment types that also have a dedicated URI scheme.
   ///
-  /// A3.md:42 allows `<type>:<address>` when a scheme exists. `nano` is not
-  /// listed on purpose: the spec renders it as `payto://nano/<address>`.
+  /// A3.md allows `<type>:<address>` when a scheme exists, and lists
+  /// `nano:<address>` among its rendered URIs.
   static const Set<String> uriSchemeTypes = {
     'bitcoin',
     'bitcoincash',
     'ethereum',
     'litecoin',
     'monero',
+    'nano',
     'solana',
     'zcash',
   };

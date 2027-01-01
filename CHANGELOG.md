@@ -6,6 +6,12 @@
 
 - **NIP-19 TLV lengths**: the shared codec now encodes one unsigned type byte and one unsigned value-length byte, supporting 0–255 bytes. Values longer than 255 bytes and truncated TLVs are rejected with explicit errors. Previously emitted nonstandard long values may be unreadable and should be regenerated from their source data; no legacy length-format guessing is attempted.
 
+## 11.2.1
+
+### Fixed
+
+- **NIP-A3**: `nano` targets render as `nano:<address>`, as A3.md now lists them, instead of `payto://nano/<address>`.
+
 ## 11.2.0
 
 **NIP coverage: 87 of the 100 canonical NIPs**
