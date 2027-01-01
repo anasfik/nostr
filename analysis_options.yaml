@@ -23,6 +23,12 @@ include: package:very_good_analysis/analysis_options.yaml
 #   exclude:
 #     - path/to/excluded/files/**
 
+# Analyzer configuration: the Flutter playground is its own package and is
+# analyzed with the Flutter toolchain, not by the SDK-only root analysis.
+analyzer:
+  exclude:
+    - playground/**
+
 # For more information about the core and recommended set of lints, see
 # https://dart.dev/go/core-lints
 
