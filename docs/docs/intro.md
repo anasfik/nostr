@@ -13,7 +13,7 @@ description: dart_nostr is a Dart and Flutter SDK for the Nostr protocol. It cov
 
 ```yaml
 dependencies:
-  dart_nostr: ^11.2.0
+  dart_nostr: ^11.2.2
 ```
 
 Then run `dart pub get` or `flutter pub get`.
@@ -80,6 +80,6 @@ Not everything returns a result. Three surfaces throw deliberately:
 
 ## Where to go next
 
-- [Installation](./installation) — add the package to a project
-- [Core concepts](./must-know) — instance model, signers, results, relay state
-- [Quick start](./quick-start) — a complete first-run program
+- [Installation](./installation.md) — add the package to a project
+- [Core concepts](./must-know.md) — instance model, signers, results, relay state
+- [Quick start](./quick-start.md) — a complete first-run program

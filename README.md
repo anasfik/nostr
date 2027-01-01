@@ -35,7 +35,7 @@ dart pub add dart_nostr
 
 ```yaml
 dependencies:
-  dart_nostr: ^11.2.0
+  dart_nostr: ^11.2.2
 ```
 
 ## Quick start
@@ -369,7 +369,7 @@ CI (`.github/workflows/ci.yml`) runs `dart pub get`, `dart analyze` and `dart te
 
 ## Documentation & examples
 
-- Full docs: [nostr.gwhyyy.com](https://nostr.gwhyyy.com/)
+- Full docs: [nostr.gwhyyy.com/docs](https://nostr.gwhyyy.com/docs/) — guides, NIP coverage and the browser playground
 - API reference: [pub.dev/documentation/dart_nostr](https://pub.dev/documentation/dart_nostr/latest/)
 - Runnable samples: [`example/`](example/) — key generation, publishing, subscriptions, NIP-05 verification, NIP-11 relay info
 

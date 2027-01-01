@@ -1,66 +1,57 @@
-# Documentation website
+# Website and documentation
 
-This directory contains the [Docusaurus 3](https://docusaurus.io/) site for
-`dart_nostr`. The source guides live in `docs/docs/`; the published site is
-<https://nostr.gwhyyy.com/>. This checkout builds a standalone copy under the
-`/nostr/` base path for local preview and verification.
+Existing Docusaurus 2 site: package landing at `/`, guides at `/docs/`, and a
+separately built Flutter Web console at `/playground/`. Published site: <https://nostr.gwhyyy.com/>. Build the domain-root version
+locally and validate it before any deployment.
 
-## Requirements
+### Installation
 
-- Node.js 20 or newer (CI uses Node 22).
-- npm (the lockfile is `package-lock.json`).
+Use Node 22 or later.
 
-## Commands
-
-Run from this `docs/` directory:
-
-```bash
-npm ci          # reproducible install from the lockfile
-npm start       # local dev server with hot reload
-npm test        # node:test regression checks for config, routes, and theme
-npm run build   # production build into build/; strict links and anchors
-npm run serve   # preview the production build locally
+```
+$ npm ci
 ```
 
-`npm test` asserts the Docusaurus version line, the `/nostr/` base path,
-strict broken-link and anchor settings, the single root docs route, navbar
-entry points, sitemap configuration, and the theme tokens.
+### Local Development
 
-## Route model
-
-The classic preset serves docs from the site root (`routeBasePath: '/'`) and
-`docs/intro.md` owns the `/` route with `slug: /`. Do not add
-`src/pages/index.js`; it would conflict with that route. Existing guide URLs
-must stay stable.
-
-`/reference/nip-coverage` and `/reference/accessors` are advertised in the
-navbar and footer ahead of the reference content. If those documents are
-missing, `npm run build` fails on the strict broken-link check for those two
-routes; that failure is expected and is separate from upgrade or theme
-regressions.
-
-## Deployment
-
-The published site is self-hosted at <https://nostr.gwhyyy.com/>. GitHub Pages
-for this repository is retired: the `gh-pages` branch and the Pages workflow
-were removed, so nothing in this repo deploys.
-
-This checkout builds a standalone copy with `baseUrl: '/nostr/'`. To build it
-locally:
-
-```bash
-npm ci
-npm run build        # output in build/
-npm run serve        # verify the production build at localhost:3000/nostr/
+```
+$ npm start
 ```
 
-`static/.nojekyll` still ships into `build/`; it is harmless and keeps the
-output valid for any static host that would otherwise run Jekyll.
+This command starts a local development server and opens up a browser window. Most changes are reflected live without having to restart the server.
 
-## Theme
+### Build
 
-`src/css/custom.css` is the only global stylesheet. It defines the design
-tokens (`--dh-*`): warm paper, charcoal ink, one blue accent, a 1.25 type
-scale, a 4px spacing grid, and one 4px radius. Infima variables are mapped onto
-those tokens. The site uses native system font stacks, so no font requests are
-made at runtime. The dark theme mirrors the same token names.
+```
+$ npm run build
+$ node scripts/check-site.mjs --site-only
+$ node --test scripts/search.test.cjs scripts/playground-boot.test.cjs scripts/analytics.test.cjs scripts/consent.test.cjs
+```
+
+This command generates static content into the `build` directory and can be served using any static contents hosting service.
+
+`/search/` searches documentation titles and summaries locally in the browser.
+Its query is kept in the URL for reload/back navigation; no search service or
+analytics receives it. The utility page is `noindex` and excluded from the sitemap.
+The index is built from Docusaurus metadata, so doc permalinks and base prefixes
+are shared with normal navigation rather than maintained as a second route list.
+
+IBM Plex Sans is self-hosted under `static/fonts/` (OFL included). No external
+font request is needed. Heading/body fonts share this family; code remains monospace.
+
+After assembling the Flutter build, run `node scripts/check-site.mjs` without
+`--site-only`; this release gate also requires the playground entry point and JS.
+Keep the playground loading/error card outside the engine-owned `#flutter-host`:
+Flutter clears that host during initialization. Native Home/Documentation links
+remain available while loading, after startup, and if the engine fails.
+
+### Deployment
+
+Follow [`../ops/DEPLOY.md`](../ops/DEPLOY.md) for assembly, nginx, TLS, approval
+gates, live checks and rollback. Static files need no Node production process.
+
+GitHub Pages is retired. The old Pages branch and automatic deployment
+workflow were removed from the canonical repository; do not recreate them
+or publish to `anasfik.github.io/nostr`. The self-hosted domain is the only
+production target. Deploy only with explicit approval following the
+assembly, validation and rollback procedure in `ops/DEPLOY.md`.
