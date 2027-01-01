@@ -1,5 +1,18 @@
 # Changelog
 
+## 11.2.2
+
+### Fixed
+
+- **NIP-19 TLV lengths**: the shared codec now encodes one unsigned type byte and one unsigned value-length byte, supporting 0–255 bytes. Values longer than 255 bytes and truncated TLVs are rejected with explicit errors. Previously emitted nonstandard long values may be unreadable and should be regenerated from their source data; no legacy length-format guessing is attempted.
+- **NIP-19 `naddr` TLVs**: `encodeNAddr` and `decodeNaddrToMap` now use the NIP-19 type numbers (0 identifier, 1 relay, 2 author, 3 kind) written in ascending order, always emit the identifier even when empty, and encode/decode identifiers as UTF-8. `naddr`s produced by earlier versions are unreadable by other NIP-19 implementations and should be regenerated from the source coordinates.
+
+## 11.2.1
+
+### Fixed
+
+- **NIP-A3**: `nano` targets render as `nano:<address>`, as A3.md now lists them, instead of `payto://nano/<address>`.
+
 ## 11.2.0
 
 **NIP coverage: 87 of the 100 canonical NIPs**

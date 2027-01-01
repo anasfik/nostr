@@ -85,7 +85,7 @@ void main() {
       );
       expect(
         targets[1].toUri().toString(),
-        'payto://nano/'
+        'nano:'
         'nano_1dctqbmqxfppo9pswbm6kg9d4s4mbraqn8i4m7ob9gnzz91aurmuho48jx3c',
       );
       expect(
