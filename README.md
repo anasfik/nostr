@@ -35,7 +35,7 @@ dart pub add dart_nostr
 
 ```yaml
 dependencies:
-  dart_nostr: ^11.2.0
+  dart_nostr: ^11.2.2
 ```
 
 ## Quick start

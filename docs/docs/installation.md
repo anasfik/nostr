@@ -23,7 +23,7 @@ Add to `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  dart_nostr: ^11.2.0
+  dart_nostr: ^11.2.2
 ```
 
 Then run:

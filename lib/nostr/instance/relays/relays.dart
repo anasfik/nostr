@@ -1215,7 +1215,8 @@ class NostrRelays implements NostrRelaysBase {
     int? expectedSessionGeneration,
     int? expectedRelayGeneration,
   }) async {
-    final sessionGeneration = expectedSessionGeneration ?? _connectionGeneration;
+    final sessionGeneration =
+        expectedSessionGeneration ?? _connectionGeneration;
     final relayGeneration = expectedRelayGeneration ?? _relayGeneration(relay);
 
     if (!_isGenerationCurrent(sessionGeneration, relayGeneration, relay)) {
@@ -1380,7 +1381,8 @@ class NostrRelays implements NostrRelaysBase {
     int? expectedSessionGeneration,
     int? expectedRelayGeneration,
   }) async {
-    final sessionGeneration = expectedSessionGeneration ?? _connectionGeneration;
+    final sessionGeneration =
+        expectedSessionGeneration ?? _connectionGeneration;
 
     await Future.wait(
       relaysUrl.map((relay) async {

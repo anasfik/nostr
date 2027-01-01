@@ -13,7 +13,7 @@ description: dart_nostr is a Dart and Flutter SDK for the Nostr protocol. It cov
 
 ```yaml
 dependencies:
-  dart_nostr: ^11.2.0
+  dart_nostr: ^11.2.2
 ```
 
 Then run `dart pub get` or `flutter pub get`.
